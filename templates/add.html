@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Content</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>➕ Add New Content</h1>
+
+    <form method="post" action="/api/content">
+        <input type="number" name="id" placeholder="Content ID" required>
+        <input type="text" name="title" placeholder="Title" required>
+        <textarea name="body" placeholder="Content description..." required></textarea>
+        <button type="submit" class="btn">Save Content</button>
+    </form>
+
+    <a class="back" href="/">← Back to Dashboard</a>
+</div>
+
+</body>
+</html>

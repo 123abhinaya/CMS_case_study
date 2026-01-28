@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CMS Pro</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+  <h1>✨ Content Management System</h1>
+  <div class="theme-toggle" onclick="toggleTheme()">
+  <span id="themeIcon">🌙</span>
+</div>
+
+
+  <input type="text" id="search" placeholder="🔍 Search content..." onkeyup="filterContent()">
+
+  <button class="btn" onclick="openAdd()">➕ Add Content</button>
+
+  <div id="cards"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="modal-title"></h3>
+    <input id="cid" type="number" placeholder="ID">
+    <input id="ctitle" placeholder="Title">
+    <textarea id="cbody" placeholder="Content"></textarea>
+
+    <div class="modal-actions">
+      <button class="btn" onclick="save()">💾 Save</button>
+      <button class="btn cancel" onclick="closeModal()">❌</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let editMode = false;
+
+function load(){
+fetch('/api/content')
+.then(r=>r.json())
+.then(data=>{
+cards.innerHTML='';
+data.forEach(c=>{
+cards.innerHTML+=`
+<div class="card">
+  <h3>${c.title}</h3>
+  <p>${c.body}</p>
+  <div class="actions">
+    <span onclick="edit(${c.id},'${c.title}','${c.body}')" title="Edit">✏️</span>
+    <span onclick="del(${c.id})" title="Delete">🗑️</span>
+  </div>
+</div>`;
+});
+});
+}
+load();
+
+function openAdd(){
+editMode=false;
+modal.style.display='flex';
+modalTitle.innerText='Add Content';
+cid.value=ctitle.value=cbody.value='';
+cid.disabled=false;
+}
+
+function edit(id,t,b){
+editMode=true;
+modal.style.display='flex';
+modalTitle.innerText='Edit Content';
+cid.value=id; cid.disabled=true;
+ctitle.value=t; cbody.value=b;
+}
+
+function save(){
+let data={id:Number(cid.value),title:ctitle.value,body:cbody.value};
+fetch('/api/content'+(editMode?'/'+cid.value:''),{
+method:editMode?'PUT':'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(data)
+}).then(()=>{closeModal();load();});
+}
+
+function del(id){
+if(confirm('Delete this content?')){
+fetch('/api/content/'+id,{method:'DELETE'})
+.then(()=>load());
+}
+}
+
+function closeModal(){ modal.style.display='none'; }
+
+function filterContent(){
+let q=search.value.toLowerCase();
+document.querySelectorAll('.card').forEach(c=>{
+c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none';
+});
+}
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  let isLight = document.body.classList.contains('light');
+  themeIcon.innerText = isLight ? '☀️' : '🌙';
+  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+}
+
+(function(){
+  let saved = localStorage.getItem('theme');
+  if(saved === 'light'){
+    document.body.classList.add('light');
+    themeIcon.innerText = '☀️';
+  }
+})();
+</script>
+
+</body>
+</html>
